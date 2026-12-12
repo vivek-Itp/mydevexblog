@@ -23,7 +23,7 @@ I wanted to know why, because defaults that consistent aren't an accident, and b
 
 ## 1. The split happens at "does this need a server"
 
-The first thing worth noticing is that there isn't one default. There are two, and the line between them is clear.
+There isn't one default. There are two, and the line between them is clear.
 
 | What you asked for | What you get | Why |
 |---|---|---|
@@ -34,11 +34,11 @@ SQLite is the right answer for the first row and I don't think anyone should arg
 
 So the question isn't why models like Postgres. It's why Postgres specifically, the moment the thing stops being a toy. That's where the default starts to matter, because that's the one you deploy.
 
-!!! example "Why I care about the second row"
+!!! example "Where this has already happened to us"
 
-    The first row never reaches me. Nobody asks a platform team to run a SQLite file on a laptop.
+    We have applications that were built this way and run on Postgres — internal tools, and backends sitting behind a website. Nobody held a meeting about the database for those.
 
-    The second row does reach me, eventually, usually as a request to deploy something that already has its database decided. By then the choice isn't a choice, it's an existing schema and a connection string.
+    The first row never reaches a platform team; nobody asks us to run a SQLite file on a laptop. The second row arrives as a request to deploy something whose database is already decided, which by then means an existing schema and a connection string.
 
 ## 2. It's what the model has seen most
 
@@ -46,7 +46,7 @@ The simplest explanation is the biggest one. In the Stack Overflow 2025 develope
 
 Add decades of public schemas, migrations, queries and tutorials in open repositories, plus documentation anyone can read, and Postgres is simply the thing most represented in what a model learned from. A default built that way is a popularity reading, not an assessment.
 
-That isn't a criticism. If I had to pick a database for a stranger whose requirements I couldn't see, I'd pick the most widely used one too. It's worth being clear that this is the logic, though, because it tells you exactly what the suggestion is worth: it's what usually works, for people in general.
+That isn't a criticism — I'd pick the most widely used one too for a stranger whose requirements I couldn't see. But it tells you what the suggestion is worth: it's what usually works, for people in general.
 
 ## 3. The licensing part nobody mentions
 
@@ -63,7 +63,7 @@ Generated code is code somebody is going to ship. Look at where the main open-so
 
 Postgres is the only row with no asterisk attached. Suggest it and there is nothing to warn anyone about.
 
-There's a structural reason for that, and it's the bit I'd want a developer to understand. Those relicensing moves were possible because each of those projects has a single company holding the copyright, and a copyright holder can change the terms. Postgres has no such owner, so there's nobody in a position to do it. That's a different kind of safety from a licence you happen to like today.
+There's a structural reason for that. Each of those relicensings was possible because a single company holds the copyright, and a copyright holder can change the terms. Postgres has no such owner, so nobody is in a position to. That's a different kind of safety from a licence you happen to like today.
 
 !!! example "Where this lands on a platform team"
 
@@ -85,15 +85,27 @@ Everything above is a decent reason to suggest Postgres to a stranger. None of i
 
 It didn't know the shape of your data. It didn't know whether your team has ever run Postgres, or who gets paged when it stops. It didn't know what your organisation already pays for, already has expertise in, or already has a managed offering for. And it won't tell you whether you're the common case its answer was built for or the exception where that answer is wrong.
 
-The question I'd ask of any generated choice is the same one I'd ask of a colleague's: what did you assume about us when you picked that. With a colleague you get an answer.
-
 !!! example "What I'd want answered before it lands on a platform"
 
     Not "is Postgres good". It's good. The questions are who runs it, where backups go, who tests a restore, what the upgrade path looks like, and what happens to connection counts when the service scales out.
 
     None of those are in the scaffold, and all of them are the actual cost of the decision.
 
-## 6. Defaults accumulate into decisions nobody made
+## 6. The default yields the moment you say something
+
+Before the criticism, the most useful thing I can tell you about this default is that it isn't a fight.
+
+Where we've asked for MySQL, we got MySQL. The assistant didn't argue, didn't steer us back, didn't quietly leave Postgres in a config file somewhere. I should be honest that I haven't sat down and tested this properly across tools — it's an observation from work rather than an experiment — but it matches what I'd expect from how these defaults work.
+
+Which reframes the whole thing. Postgres isn't being imposed on anyone. It's what you get when nobody states a preference, and mostly nobody does, because when the scaffold is generated the database feels like a detail rather than a decision. The tooling isn't overriding your standards, it's filling a silence — which is a far easier problem than fighting a tool.
+
+!!! example "What we actually see"
+
+    Almost everything built this way lands on Postgres by default. When we've insisted on MySQL, it went to MySQL without resistance.
+
+    So I don't read this as the tooling making decisions for us. I read it as nobody having made one.
+
+## 7. Defaults accumulate into decisions nobody made
 
 Here's the part that's a platform problem rather than a tooling one.
 
@@ -101,7 +113,9 @@ One scaffold choosing Postgres is nothing. Thirty of them, over a year, is a sta
 
 Converging on Postgres might well be the right outcome. That isn't my worry. My worry is arriving there by drift, because drift gives you the obligations without the preparation: no agreed version, no agreed extensions, no pooling story, no restore drill, and a different set of assumptions in every repository.
 
-If the tooling is going to push every new service towards the same database anyway, the useful move is to get in front of it. Make it a deliberate golden path, with the version pinned, the extensions decided, backups and restores proven, and connection pooling handled once. Then the generated scaffold lands on something real instead of inventing its own answer. I've argued before that golden paths only work when they're the easiest route; this is a case where the tooling is already pushing people down a route, and all that's missing is the paving.
+If the tooling is going to push every new service towards the same database anyway, the useful move is to get in front of it. Make it a deliberate golden path, with the version pinned, the extensions decided, backups and restores proven, and connection pooling handled once. Then the generated scaffold lands on something real instead of inventing its own answer.
+
+And since the default yields to a stated preference, the other half of the job is making sure the preference is stated. If you want a particular database, or a particular version of it, that belongs somewhere a developer will put it in front of the assistant before the scaffold exists — not in a wiki page somebody reads afterwards. I've argued before that golden paths only work when they're the easiest route. This is a case where the tooling is already walking people down a route, and all that's missing is the paving and a signpost.
 
 ## Takeaways
 
@@ -110,6 +124,7 @@ If the tooling is going to push every new service towards the same database anyw
 - **Licensing is the quiet reason.** Postgres is permissive with no single copyright owner who could change the terms, and the main alternatives have all moved the other way.
 - **One engine covers more of a scaffold,** vectors and full-text search included, with a real ceiling worth knowing about.
 - **A default can't have weighed your situation.** Data shape, operational skills, existing estate, who carries the pager — none of it was visible.
+- **The default yields.** Ask for something else and you get it. Postgres is what fills a silence, not something imposed.
 - **Drift becomes a standard.** If the tooling is going to standardise your estate on one database, pave the path deliberately instead of finding out later.
 
 What I don't know is how long this stays true. The reasons behind the default are mostly about yesterday's corpus and today's licences, and both of those can move.
