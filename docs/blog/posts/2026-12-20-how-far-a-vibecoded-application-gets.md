@@ -29,7 +29,7 @@ The applications in my estate that came from this route are internal tools and b
 
 That's worth sitting with, because it's the opposite of the sneering version of this story. Someone needed a thing, built it quickly, and it landed. The demo wasn't a trick.
 
-It's also not an accident that those are the two categories. Both have a small number of known users, limited exposure, and a bounded consequence if something goes wrong on a Tuesday. That isn't a criticism of them — it's the actual reason they made the journey cheaply.
+It's also no accident that those are the two categories. Both have a small number of known users and a bounded consequence if something goes wrong on a Tuesday, which is the actual reason they made the journey cheaply.
 
 !!! example "What we actually run"
 
@@ -50,7 +50,7 @@ Here's the distinction I'd want a reader to take away. A demo is a proof that th
 | You can see the result | Someone can see the result at 3am without you |
 | You know who should use it | Something enforces who can |
 
-Nothing in the right-hand column is hard in the sense of clever. It's hard in the sense of unglamorous and endless, and none of it is visible while you're looking at a working demo. That's the whole trap: the demo is genuine, and it's genuinely not the same artefact.
+Nothing in the right-hand column is hard in the sense of clever. It's unglamorous and endless, and none of it is visible while you're looking at a working demo. The demo is genuine. It's genuinely not the same artefact.
 
 ## 3. The thing you can't see from the demo is the second year
 
@@ -58,7 +58,7 @@ The cost people underestimate isn't the first deploy. It's everything the applic
 
 Schemas change, and now there's data in the old shape that has to move. A dependency has a security advisory, and somebody has to know which version this thing is pinned to and whether bumping it breaks anything. Someone leaves the team and their access should go with them. An upstream API starts returning errors it never returned during the build, and nothing is watching for it. The certificate expires.
 
-An application built in an afternoon has none of that written down, because none of it came up in the afternoon. That's not a flaw in how it was built. It's the ordinary consequence of building fast: speed comes from skipping the work that only matters later, and later eventually arrives.
+An application built in an afternoon has none of that written down, because none of it came up in the afternoon. That isn't a flaw in how it was built — speed comes from skipping the work that only matters later, and later eventually arrives.
 
 !!! example "Where I'd put the question"
 
@@ -66,7 +66,27 @@ An application built in an afternoon has none of that written down, because none
 
     For a lot of what we run, including things built the traditional way, the honest answer is "we'd work it out then". That's survivable for an internal tool. It isn't for something customer-facing.
 
-## 4. Blast radius sets the bill
+## 4. If I had to name the one that catches people out
+
+People expect the hard part to be scale or performance. In my experience it rarely is, because most internal applications never see enough traffic for that to matter. The one I'd name is access control, because it's the requirement that looks finished when it isn't.
+
+A generated application usually has a login. That feels like the box is ticked. But "there is a login" and "access is controlled" are different claims, and the distance between them is where the trouble sits:
+
+- Can two different users see each other's records, or does every signed-in user see everything?
+- When someone leaves the company, does their access go with them, or does it depend on somebody remembering this application exists?
+- If you were asked who viewed a particular record last month, could you answer?
+
+None of those questions come up while you're building, because while you're building there's one user and it's you. They come up later, usually because somebody asks a question in an audit or because a person saw something they shouldn't have. And unlike a performance problem, this kind doesn't announce itself — nothing gets slow, nothing goes red.
+
+That's what makes it the one I'd check first. A missing backup is obvious once you look for it. Access that's merely plausible looks exactly like access that's correct.
+
+!!! example "What I'd ask of anything arriving on the platform"
+
+    Not whether it has authentication. Whether access is tied to the person's account, so that removing the person removes the access.
+
+    If the answer is a shared password or a list of users inside the application, that isn't a security objection so much as a maintenance one: it will be wrong eventually, and nobody will notice when it becomes wrong.
+
+## 5. Blast radius sets the bill
 
 If I had to compress this into one rule, it's that the gap between a working application and a production service isn't a fixed cost. It scales with how much damage the thing can do.
 
@@ -80,7 +100,7 @@ Read down that table and the pattern in my own estate explains itself. Vibecoded
 
 That's the part I think gets lost in the argument. The limit isn't the quality of what gets generated. It's that the further down that table you go, the smaller the proportion of the work is features, so the less of the job generating features actually does.
 
-## 5. It arrives as a deploy request, with the decisions already made
+## 6. It arrives as a deploy request, with the decisions already made
 
 The platform-team view of this is specific. We don't see the build. We see a request to deploy something that already exists, with its database chosen, its secrets handled some way, its configuration shaped however it was shaped.
 
@@ -88,7 +108,7 @@ By then the useful conversations have all happened without us. That isn't a comp
 
 Which means the answer can't be a review gate at the end. A gate at that point is expensive for everyone: it blocks something that already works, it asks for changes that are now rewrites, and it teaches people that bringing you something early is how you get slowed down.
 
-## 6. What I'd rather do than block it
+## 7. What I'd rather do than block it
 
 The move I believe in is to make the unglamorous parts available rather than mandatory, and easier to take than to skip.
 
@@ -107,6 +127,7 @@ That's the same argument I've made about golden paths generally, and it applies 
 - **It reaches production.** We run applications built this way — internal tools and website backends — and they're fine.
 - **A demo and a service are different products.** The demo proves the feature; the service commits to it continuing to work.
 - **The invisible cost is the second year,** not the first deploy: migrations, dependency updates, access that should have been removed, failures nobody is watching for.
+- **Access control is the requirement that looks finished when it isn't.** A login is not the same as access tied to a person's account.
 - **Blast radius sets the bill.** Cheap for an internal tool, unavoidable for anything holding money or personal data.
 - **Platform teams see it too late,** as a deploy request with the decisions made, so a gate at the end is the wrong instrument.
 - **Make the boring parts free rather than required.** A fast build will accept infrastructure it doesn't have to think about.
