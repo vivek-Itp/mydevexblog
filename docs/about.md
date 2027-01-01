@@ -15,6 +15,7 @@ This blog is my attempt to write those things down properly.
 - Everything is from my own experience. Where I am guessing, I say so.
 - I try to include what did not work, not just what did.
 - Posts get updated when I learn I was wrong. The date at the bottom of each post shows the last change.
+- I use AI tooling to help draft and edit these posts. The experience, the opinions and the decisions about what is worth saying are mine, and nothing goes out that I have not read and agreed with. Where a post makes a claim I have not verified, it says so in the text.
 
 ## Get in touch
 
